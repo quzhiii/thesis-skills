@@ -2,6 +2,15 @@
 
 All notable changes to Thesis Skills are summarized here.
 
+## v3.5.0
+
+- Added bounded, preview-first auto-fix modules for final cleanup residue, statistical notation consistency, manual anchor insertion, and truly unused bibliography entries.
+- Added `33-final-delivery/run_final_delivery.py` to orchestrate citation evidence generation, final-audit checks, optional bounded fixes, and final report-bundle rebuild in one workflow.
+- Extended `run_fix_cycle.py` with `final-audit` and `all` modes so the new low-risk fixers can be reviewed before explicit application.
+- Kept local HTML report surfaces for final audit, reference audit, and claim-citation review, with JSON / CSV artifacts remaining the source of truth.
+- Kept citation verification conservative: external metadata, hallucination-risk, and claim-citation signals remain evidence for human review rather than automatic truth judgments or citation rewriting.
+- Aligned the public README, roadmap, package metadata, manifest, examples, and site surfaces to the v3.5.0 public contract.
+
 ## v3.4.1
 
 - Polished local HTML report navigation across `reports/index.html`, `reports/final-audit-report.html`, `reports/reference-audit-ledger.html`, and `reports/claim-citation-triage.html`.
@@ -37,7 +46,7 @@ All notable changes to Thesis Skills are summarized here.
 
 ## v3.1.0
 
-- Added claim-citation support triage that extracts citation context from LaTeX source text, pairs each `\cite{}` with its surrounding sentence, and produces triage labels (`WELL_SUPPORTED`, `SUPPORTED`, `WEAK`, `ORPHANED`, `UNVERIFIABLE`) based on deterministic scoring.
+- Added claim-citation support triage that extracts the sentence surrounding each `\cite{}` command from `.tex` files and pairs it with cited bibliography metadata and V3.0 hallucination risk data.
 - New CLI: `20-check-claim-citation/check_claim_citation.py` writes `reports/claim-citation-triage-report.json`, `reports/claim-citation-triage.md`, and `reports/claim-citation-triage.csv`.
 - Scoring integrates V3.0 hallucination risk labels, bibliography metadata completeness, citation context quality, grouping analysis, and citation frequency — all without LLM.
 - Exit code 1 when any claim-citation pair is `ORPHANED` (cited key has no bib entry).
