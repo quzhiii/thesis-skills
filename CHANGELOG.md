@@ -2,6 +2,15 @@
 
 All notable changes to Thesis Skills are summarized here.
 
+## v3.5.0
+
+- Added bounded, preview-first auto-fix modules for final cleanup residue, statistical notation consistency, manual anchor insertion, and truly unused bibliography entries.
+- Added `33-final-delivery/run_final_delivery.py` to orchestrate citation evidence generation, final-audit checks, optional bounded fixes, and final report-bundle rebuild in one workflow.
+- Extended `run_fix_cycle.py` with `final-audit` and `all` modes so the new low-risk fixers can be reviewed before explicit application.
+- Kept local HTML report surfaces for final audit, reference audit, and claim-citation review, with JSON / CSV artifacts remaining the source of truth.
+- Kept citation verification conservative: external metadata, hallucination-risk, and claim-citation signals remain evidence for human review rather than automatic truth judgments or citation rewriting.
+- Aligned the public README, roadmap, package metadata, manifest, examples, and site surfaces to the v3.5.0 public contract.
+
 ## v3.4.1
 
 - Polished local HTML report navigation across `reports/index.html`, `reports/final-audit-report.html`, `reports/reference-audit-ledger.html`, and `reports/claim-citation-triage.html`.
