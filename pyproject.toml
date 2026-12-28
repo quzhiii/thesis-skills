@@ -1,6 +1,6 @@
 [project]
 name = "thesis-skills"
-version = "3.5.0"
+version = "3.6.0"
 description = "Deterministic thesis and journal writing workflows with Python checkers, safe fixers, YAML rule packs, and one-click runners"
 readme = "README.md"
 requires-python = ">=3.10"
@@ -40,9 +40,6 @@ Issues = "https://github.com/quzhiii/thesis-skills/issues"
 [build-system]
 requires = ["setuptools>=61.0"]
 build-backend = "setuptools.build_meta"
-
-[tool.setuptools]
-packages = ["core"]
 
 [tool.pyright]
 typeCheckingMode = "basic"

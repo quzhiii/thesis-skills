@@ -1,14 +1,13 @@
 {
   "name": "thesis-skills",
-  "version": "3.5.0",
+  "version": "3.6.0",
   "default_ruleset": "tsinghua-thesis",
   "runner": {
     "check": "run_check_once.py",
     "fix": "run_fix_cycle.py"
   },
   "modules": [
-    {"id": "00-bib-zotero", "entry": "00-bib-zotero/THESIS_BIB_ZOTERO.md", "type": "workflow"},
-    {"id": "00-bib-endnote", "entry": "00-bib-endnote/THESIS_BIB_ENDNOTE.md", "type": "workflow"},
+    {"id": "00-bib-zotero", "entry": "00-bib-zotero/THESIS_BIB_ZOTERO.md", "type": "workflow"},    {"id": "00-bib-endnote", "entry": "00-bib-endnote/THESIS_BIB_ENDNOTE.md", "type": "workflow"},
     {"id": "01-word-to-latex", "entry": "01-word-to-latex/THESIS_WORD_TO_LATEX.md", "type": "workflow", "runner": "01-word-to-latex/migrate_project.py"},
     {"id": "02-latex-to-word", "entry": "02-latex-to-word/THESIS_LATEX_TO_WORD.md", "type": "workflow", "runner": "02-latex-to-word/migrate_project.py"},
     {"id": "03-latex-review-diff", "entry": "03-latex-review-diff/THESIS_REVIEW_DIFF.md", "type": "workflow", "runner": "03-latex-review-diff/review_diff.py"},
@@ -46,5 +45,10 @@
     {"id": "run-evidence-pipeline", "entry": "run_evidence_pipeline.py", "type": "runner"},
     {"id": "33-final-delivery", "entry": "33-final-delivery/THESIS_FINAL_DELIVERY.md", "type": "workflow", "runner": "33-final-delivery/run_final_delivery.py"},
     {"id": "99-runner", "entry": "99-runner/README.md", "type": "runner"}
+  ],
+  "user_skills": [
+    {"id": "thesis-audit", "entry": "skills/thesis-audit/SKILL.md", "type": "user-skill", "script": "skills/thesis-audit/scripts/thesis_audit.py"},
+    {"id": "citation-audit", "entry": "skills/citation-audit/SKILL.md", "type": "user-skill", "script": "skills/citation-audit/scripts/citation_audit.py"},
+    {"id": "thesis-review-handoff", "entry": "skills/thesis-review-handoff/SKILL.md", "type": "user-skill", "script": "skills/thesis-review-handoff/scripts/review_handoff.py"}
   ]
 }

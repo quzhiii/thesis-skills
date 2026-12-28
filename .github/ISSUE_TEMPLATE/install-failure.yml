@@ -1,0 +1,67 @@
+name: Installation failure / 安装失败
+description: Thesis Skills will not install, clone, or run on your machine / 无法安装、clone 或运行
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting. Please include only sanitized output — **never paste thesis text, account logs, or personal data**.
+        感谢反馈。请只提供脱敏后的信息——**不要粘贴论文正文、账号日志或任何个人数据**。
+
+  - type: input
+    id: os
+    attributes:
+      label: Operating system and version / 操作系统与版本
+      description: e.g. Windows 11 24H2, macOS 15.2, Ubuntu 24.04
+    validations:
+      required: true
+
+  - type: input
+    id: python-version
+    attributes:
+      label: Python version / Python 版本
+      description: Output of `python --version` (must be 3.10+)
+    validations:
+      required: true
+
+  - type: dropdown
+    id: install-method
+    attributes:
+      label: How you installed it / 安装方式
+      options:
+        - git clone
+        - ZIP download / 下载 ZIP
+        - pip install (wheel / sdist)
+        - Other / 其他
+    validations:
+      required: true
+
+  - type: textarea
+    id: command
+    attributes:
+      label: The exact command that failed / 失败的完整命令
+      description: One command per line, as you typed it / 按原样逐行粘贴
+    validations:
+      required: true
+
+  - type: textarea
+    id: sanitized-error
+    attributes:
+      label: Sanitized error output / 脱敏后的错误输出
+      description: |
+        Paste the error and replace your home directory, username, and any file names that reveal your thesis topic with placeholders like `<HOME>` / 粘贴报错信息，并把用户目录、用户名、能看出论文题目的文件名替换为 `<HOME>` 之类的占位符。
+      render: text
+    validations:
+      required: true
+
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Checklist / 检查清单
+      options:
+        - label: Python 3.10+ is confirmed (`python --version`) / 已确认 Python 3.10+
+          required: true
+        - label: Error output contains no thesis text, usernames, or private paths / 错误输出不含论文正文、用户名或隐私路径
+          required: true
+        - label: I searched existing issues for this error / 已搜索是否已有同类 Issue
+          required: true

@@ -15,6 +15,8 @@ python 30-final-audit-html/build_final_audit_html.py \
   --project-root thesis
 ```
 
+When using `--input` on a saved bundle, keep its evidence files beside the input JSON. Links are relative to the HTML output, even if `--output` points elsewhere. Missing evidence is shown as `UNKNOWN` without a link; the renderer does not borrow files from another project.
+
 ## Output
 
 - `reports/final-audit-report.html`

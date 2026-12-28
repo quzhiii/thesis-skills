@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Documentation / 文档
+    url: https://github.com/quzhiii/thesis-skills#readme
+    about: README, quickstart, tutorials, and rule-pack docs answer most setup questions / 大多数安装与使用问题可先查 README、快速开始、教程与规则包文档。

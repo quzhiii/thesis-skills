@@ -1,6 +1,6 @@
 {
   "ruleset": "university-generic",
-  "project_root": "E:\\BaiduSyncdisk\\koni电脑\\创业\\科研小工具\\BP\\thesis-skills\\examples\\minimal-latex-project-verify",
+  "project_root": ".",
   "steps": {
     "bib-quality": {
       "exit_code": 0,

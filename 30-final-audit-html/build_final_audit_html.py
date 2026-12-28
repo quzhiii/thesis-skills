@@ -14,7 +14,7 @@ def main() -> int:
         description="Generate a static HTML reading surface for final-audit-report.json"
     )
     parser.add_argument("--project-root", required=True)
-    parser.add_argument("--input")
+    parser.add_argument("--input", help="Audit JSON; evidence files are read from its own directory")
     parser.add_argument("--output")
     args = parser.parse_args()
 

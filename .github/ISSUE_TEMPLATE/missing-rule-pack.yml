@@ -1,0 +1,64 @@
+name: Missing rule pack / 规则缺失
+description: Your school, degree level, or journal is not covered by a built-in rule pack / 内置规则包未覆盖你的学校、学位或期刊
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Rule packs encode institutional requirements as YAML. Tell us which institution is missing — with a **public** source we can verify.
+        规则包把学校/期刊要求编码为 YAML。请告诉我们还缺哪个机构的要求，并附**公开可核实**的来源链接。
+
+  - type: input
+    id: institution
+    attributes:
+      label: School or journal / 学校或期刊
+      description: Official name, e.g. "XX大学" / "Journal of ..."
+    validations:
+      required: true
+
+  - type: dropdown
+    id: level
+    attributes:
+      label: Degree level or document type / 学位层级或文档类型
+      options:
+        - Bachelor's thesis / 本科毕业论文
+        - Master's thesis / 硕士学位论文
+        - Doctoral thesis / 博士学位论文
+        - Journal article / 期刊论文
+        - Other / 其他
+    validations:
+      required: true
+
+  - type: input
+    id: guide-version
+    attributes:
+      label: Writing guide name and version / 写作指南名称与版本
+      description: e.g. 《研究生学位论文写作指南（202503）》; include the issuing department if known / 如实填写指南名称、版本号或发布时间
+    validations:
+      required: true
+
+  - type: input
+    id: public-link
+    attributes:
+      label: Public link to the requirement / 要求的公开链接
+      description: A URL anyone can open (university official site, library page, published standard). Do not link paywalled or private intranet pages. / 任何人都能打开的 URL（学校官网、图书馆页面、公开标准）；不要链接付费或内网页面。
+    validations:
+      required: true
+
+  - type: textarea
+    id: gaps
+    attributes:
+      label: Which rules differ from the closest built-in pack / 与最接近的内置规则包相比，差在哪几条
+      description: e.g. "requires list of figures; GB/T 7714 with [J/OL]; abstract keywords >= 5" / 例如"要求图表清单；参考文献按 GB/T 7714 加 [J/OL]；摘要关键词不少于 5 个"
+    validations:
+      required: false
+
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Checklist / 检查清单
+      options:
+        - label: The link is public and points at the official requirement / 链接公开且指向官方要求原文
+          required: true
+        - label: I am not pasting the full guide text or any thesis content / 没有粘贴指南全文或任何论文内容
+          required: true

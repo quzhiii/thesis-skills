@@ -2,9 +2,9 @@
 
 This checklist is for publishing `thesis-skills` as a reusable public GitHub repository.
 
-## v3.5.0 Release Contract
+## v3.6.0 Release Contract
 
-The public v3.5.0 line includes:
+The public v3.6.0 line includes:
 
 - bibliography intake from Zotero / EndNote
 - Word-to-LaTeX migration and review-friendly LaTeX-to-Word handoff
@@ -18,12 +18,12 @@ The public v3.5.0 line includes:
 
 ## P0 — Repository Alignment
 
-- [x] `README.md` identifies the public line as v3.5.0
-- [x] `README.zh-CN.md` identifies the public line as v3.5.0
-- [x] `pyproject.toml` version is `3.5.0`
-- [x] `skills-manifest.json` version is `3.5.0`
-- [x] Roadmap identifies v3.5.0 as the current public baseline
-- [x] v3.5.0 entry exists in `CHANGELOG.md`
+- [x] `README.md` identifies the public line as v3.6.0
+- [x] `README.zh-CN.md` identifies the public line as v3.6.0
+- [x] `pyproject.toml` version is `3.6.0`
+- [x] `skills-manifest.json` version is `3.6.0`
+- [x] Roadmap identifies v3.6.0 as the current public baseline
+- [x] v3.6.0 entry exists in `CHANGELOG.md`
 - [x] Top-level `LICENSE`, `SECURITY.md`, `CONTRIBUTING.md`, and `THIRD_PARTY_NOTICES.md` are present
 - [x] CI workflows are present
 
@@ -44,7 +44,8 @@ Run from repository root before creating the GitHub Release:
 2. `python run_check_once.py --project-root examples/minimal-latex-project --ruleset university-generic --skip-compile`
 3. `python run_fix_cycle.py --project-root examples/minimal-latex-project --ruleset university-generic --apply false`
 4. `python 90-rules/lint_pack.py --pack-path 90-rules/packs/university-generic`
-5. `python -m build`
+5. From a fresh source archive in a separate directory, before running tests or demos there: `python -m build`.
+6. Inspect wheel/sdist file lists against `PACKAGE-FILES.txt`, exclude generated local reports, install both in clean virtualenvs, and verify the CLI entrypoints. Check the full source ZIP Skill installer separately. Never reuse earlier binaries or promote an unsigned candidate without fresh hashes.
 
 GitHub Actions should also be green for the release commit across the supported Python matrix.
 
@@ -52,12 +53,12 @@ GitHub Actions should also be green for the release commit across the supported 
 
 Before publishing the release page:
 
-- [ ] Create tag `v3.5.0` at the verified release commit
-- [ ] Create GitHub Release `thesis-skills v3.5.0`
-- [ ] Use the v3.5.0 changelog entry as the release-note baseline
+- [ ] Create tag `v3.6.0` at the verified release commit
+- [ ] Create GitHub Release `thesis-skills v3.6.0`
+- [ ] Use the v3.6.0 changelog entry as the release-note baseline
 - [ ] Link the 3-minute quickstart and the public showcase
 - [ ] State the product boundary explicitly: CLI-first, report-first, no automatic thesis writing, review-friendly Word export only
-- [ ] Mark `v3.5.0` as the latest stable release
+- [ ] Mark `v3.6.0` as latest only after owner approval and release verification; pushing site changes to main also triggers Pages.
 
 ## Release Blockers
 

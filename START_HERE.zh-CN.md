@@ -2,13 +2,14 @@
 
 如果你第一次打开这个仓库，先不要安装完整 LaTeX 环境，也不用先读完所有模块文档。
 
-你可以先用 **3 分钟跑通内置 demo**，确认 Thesis Skills 到底会检查什么、会输出什么，再决定是否接入自己的论文。
+准备 Python 和 Git 后（下载时间因网络而异），你可以先用 **约 3 分钟跑通内置 demo**，确认 Thesis Skills 到底会检查什么、会输出什么，再决定是否接入自己的论文。
 
 ## 先判断：你属于哪一种情况？
 
 | 你的情况 | 建议入口 |
 |---|---|
 | 我只想看看这个工具有没有用 | 走下面的「3 分钟体验」 |
+| 我使用本地 AI Agent | 先看 [三个原生 Skill 的安装方式与验证范围](docs/skills.md)，也可按下方命令体验 |
 | 我已经有 LaTeX 论文 | 先跑 `--skip-compile`，再按需要接入编译检查 |
 | 我主要使用 Word | 当前开源版更适合 Word ↔ LaTeX 审阅交接；直接面向 Word 用户的更低门槛入口仍在后续产品方向中 |
 | 我想检查 AI 给我的参考文献 | 先看 Citation Integrity，再按需要运行外部验证 / hallucination-risk / claim-citation 流程 |
@@ -45,7 +46,7 @@ python run_check_once.py `
   --skip-compile
 ```
 
-> 这一步使用 `--skip-compile`，**不需要安装 LaTeX**。
+> 这一步使用 `--skip-compile`，**不需要安装 LaTeX**。通用示例必须显式选 `university-generic`；CLI 默认清华规则。
 
 ### 3. 看结果
 

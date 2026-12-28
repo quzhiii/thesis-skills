@@ -1,10 +1,10 @@
-# Thesis Skills v3.5.0
+# Thesis Skills v3.6.0
 
 <div align="center">
 
 **用于引用同步、格式检查、审阅交接和提交前 readiness 检查的确定性论文工作流工具。**
 
-把时间花在思考上，而不是反复修格式。
+在导师、评审或学校发现之前，先自己发现论文里的引用、格式和提交准备问题——用可检查、可复现、可审计的报告，替代一轮又一轮的人工核对。
 
 [![Python](https://img.shields.io/badge/python-3.10%2B-blue?logo=python&logoColor=white)](https://www.python.org/)
 [![License](https://img.shields.io/github/license/quzhiii/thesis-skills)](LICENSE)
@@ -13,9 +13,110 @@
 
 **中文文档** · [English](README.md) · [展示页面](https://quzhiii.github.io/thesis-skills)
 
-[v3.5.0 亮点](#v350-有哪些更新) · [快速开始](#快速开始) · [输出](#输出) · [使用场景](#使用场景) · [如何同步后续更新](#如何同步后续更新) · [规则包](#规则包) · [创建自己的规则包](#创建你自己的学校规则包) · [边界](#边界)
+[3 分钟上手](#3-分钟跑通第一次检查无需-latex) · [选你的入口](#三类人两个入口) · [报告预览](#真实报告长什么样) · [输入与产物](#输入与产物) · [v3.6.0 亮点](#v360-有哪些更新) · [输出](#输出) · [使用场景](#使用场景) · [教程](#教程) · [规则包](#规则包) · [更新同步](#如何同步后续更新) · [边界](#边界)
 
 </div>
+
+---
+
+## 3 分钟跑通第一次检查（无需 LaTeX）
+
+准备好 Git 与 Python 3.10+ 后，约 3 分钟即可试跑（下载时间因网络而异）。本地检查不需要 LaTeX、API key 或注册账号，默认不发起外部文献查询。联网 AI 宿主自身的数据处理方式需另行确认。
+
+```bash
+git clone https://github.com/quzhiii/thesis-skills.git
+cd thesis-skills
+
+python run_check_once.py \
+  --project-root examples/minimal-latex-project \
+  --ruleset university-generic \
+  --skip-compile
+```
+
+命令会把 JSON 报告写入 `examples/minimal-latex-project/reports/`（包括 `run-summary.json` 和 `readiness-report.json`），不会修改任何论文文件。上一版同一示例曾在 Windows 11 + 干净的 Python 3.11 / 3.13 环境、无 LaTeX 的条件下实测通过；readiness 判定为 `WARN` 是正常业务结果，不是运行失败。分步说明（含 PowerShell 写法）见 [`docs/quickstart.md`](docs/quickstart.md)。
+
+> 对这个内置示例请始终显式传 `--ruleset university-generic`。省略 `--ruleset` 时脚本内置默认值面向清华规则，会把这个通用示例判成 `BLOCK`——这是已知默认值问题，记录在 [`docs/roadmap.md`](docs/roadmap.md)。
+
+---
+
+## 三类人，两个入口
+
+**我用本地 AI Agent。** 从完整源码仓库（Git clone 或解压 GitHub 源码 ZIP）安装三个原生 Skill。Python 安装器已在隔离的 OpenCode/Codex 式用户目录复制三个 Skill；宿主发现和实际调用行为随版本而异。安装前先备份同名自定义 Skill。
+
+```bash
+python install_openclaw.py skills --host opencode
+# 或：
+python install_openclaw.py skills --host codex
+```
+
+请在源码目录运行命令并重启或重新加载宿主。保留源码目录，已安装的 Skill 依赖它运行本地检查引擎。Claude、OpenClaw、npx 安装尚未完成本版真实宿主验收。详情与验证范围见 [Skill 安装说明](docs/skills.md)。Python wheel/sdist 只用于 CLI，不包含 Skill 安装器。
+
+安装后可以直接复制下方提示词；也可不安装 Skill，直接让 Agent 调用已克隆的检查脚本：
+
+```text
+请使用 thesis-audit Skill，先检查合成示例
+<thesis-skills 的本地路径>/examples/minimal-latex-project。
+如果没有安装 Skill，直接调用已克隆仓库中的 run_check_once.py，
+显式传入 --ruleset university-generic --skip-compile。
+不要修改论文文件、向外发送材料或启用外部文献查询。
+优先查看生成的 HTML 报告；若没有则查看 run-summary.json 和
+citation-integrity-report.md。根据证据、文件及行号说明发现与下一步，
+不要将报告当成学校验收结论。
+```
+
+**我是 CLI / LaTeX 用户。** 上面那条命令就是你的入口。先在示例上跑通，再把 `--project-root` 指向你自己的 LaTeX 项目。装好 LaTeX 工具链并去掉 `--skip-compile` 后，编译日志诊断会自动加入检查。
+
+**我只用 Word。** 先说清楚边界：Thesis Skills 是面向 LaTeX 工作流的命令行工具。与 Word 相关的部分（从 Word 接入文献、LaTeX→Word 审阅导出、Word 反馈回收）服务于审阅交接，它们**不是** Windows 自动排版，也不会帮你按学校 Word 模板排版。
+
+> **Morgood Format** 是未来独立、可选择的另一款产品；它不属于这个免费开源 CLI，这里的一切功能都不依赖它。
+
+---
+
+## 真实报告长什么样
+
+下面是检查器在仓库自带合成示例上的真实 Markdown 输出（合成输入，不含任何真实论文内容）。
+
+之前 —— `examples/citation-integrity-broken`，故意写坏的参考文献（退出码 1 是业务结果，不是崩溃）：
+
+```text
+# Citation Integrity Report
+
+**Status:** BLOCK
+
+## Blocking Issues
+
+- `CI-DUPLICATE-KEY-CONFLICT` ref/refs.bib|ref/refs.bib:9 - Duplicate bibliography key `duplicate2024` appears in multiple entries.
+- `CI-LOG-UNDEFINED-CITATION` main.tex:5 - Citation undefined during compilation: missing2024
+- `CI-MISSING-KEY` main.tex:5 - Citation key `missing2024` is cited but not found in bibliography files.
+```
+
+之后 —— `examples/citation-integrity-clean`，修好后的对照组：
+
+```text
+# Citation Integrity Report
+
+**Status:** PASS
+
+## Blocking Issues
+
+- None
+```
+
+完整的前后对照页面（含复现这两份报告的原始命令）见 [`site/demo-citation-before-after.html`](site/demo-citation-before-after.html)——纯静态 HTML，浏览器直接打开即可，经批准完成 Pages 更新后，也可打开 [在线预览](https://quzhiii.github.io/thesis-skills/demo-citation-before-after.html)。
+
+边界：Citation Integrity 只做本地一致性检查（缺失/重复/未使用的引用 key、字段警告、编译日志交叉引用）。它不联网查询外部数据库，也从不自动插入或改写引用。
+
+---
+
+## 输入与产物
+
+| 你提供（默认本地引擎，不发起外部查询） | 你得到 |
+|---|---|
+| 一个 LaTeX 项目（`.tex` + `.bib`） | 确定性的检查报告（JSON / Markdown / CSV）、`PASS / WARN / BLOCK` readiness 判定、本地 HTML 阅读页面 |
+| 一份 Word 文献表或一轮 Word 审阅（`.docx`） | 可进 LaTeX 的文献接入、审阅友好的 Word 导出、规范化的反馈回收 |
+| 你学校的规则包（3 个 YAML 文件） | 按校校准的检查，外加 lint 和可分享的版本化导出包 |
+
+默认路径只需要 Python 3.10+——不需要账号、不调用付费 API、不上传论文。外部元数据验证（CrossRef / OpenAlex / Semantic Scholar）是显式 opt-in 的 advisory 功能。
 
 ---
 
@@ -38,22 +139,28 @@ LaTeX 项目 ───────┤                                           
 
 目标很简单：把分散、手工、容易出错的论文后期工作，变成一个**可检查、可复现、可审计**的流程。
 
-对重复性后期工作来说，节省时间是具体可感知的：
+对重复性后期工作来说，下表的时间节省为工程估算值，不是实测基准：
 
 | 工作流 | 手工基线 | 使用 Thesis Skills | 提速 |
 |---|---:|---:|---:|
-| 文献接入 | 30-60 分钟 | 2-5 分钟 | **约 10 倍** |
-| Word ↔ LaTeX 审阅交接 | 1-3 小时 | 5-10 分钟 | **约 15 倍** |
-| 确定性格式检查 | 1-3 小时 | 2-5 分钟 | **约 20 倍** |
-| 基于报告的安全修复 | 1-2 小时 | 5-10 分钟 | **约 10 倍** |
-| 提交前 readiness 复核 | 30-60 分钟 | 1-2 分钟 | **约 30 倍** |
-| 答辩前清单整理 | 2-4 小时 | 10-15 分钟 | **约 15 倍** |
+| 文献接入 | 30-60 分钟 | 2-5 分钟 | **约 10 倍（估算）** |
+| Word ↔ LaTeX 审阅交接 | 1-3 小时 | 5-10 分钟 | **约 15 倍（估算）** |
+| 确定性格式检查 | 1-3 小时 | 2-5 分钟 | **约 20 倍（估算）** |
+| 基于报告的安全修复 | 1-2 小时 | 5-10 分钟 | **约 10 倍（估算）** |
+| 提交前 readiness 复核 | 30-60 分钟 | 1-2 分钟 | **约 30 倍（估算）** |
+| 答辩前清单整理 | 2-4 小时 | 10-15 分钟 | **约 15 倍（估算）** |
 
-> 时间节省是对重复性格式和交接工作的保守估算。Thesis Skills 不替代写作、思考、导师判断或学校/期刊规则的最终人工确认。
+> 上表提速倍数是针对重复性格式和交接工作的工程估算值，不是实测基准，也不构成效果承诺；实际节省取决于具体项目。Thesis Skills 不替代写作、思考、导师判断或学校/期刊规则的最终人工确认。
 
 ---
 
-## v3.5.0 有哪些更新
+## v3.6.0 有哪些更新
+
+- **三个原生 Agent Skill**：本地论文检查、引用核验与论文审阅交接。
+- **更安全的发布包**：CLI 发行包按文件白名单收录，防止附带本机报告；完整仓库源码用于安装 Skill。
+- **新手入口**：可复现引用报告前后对照，更清晰的安装和更新说明。
+
+### 保留 v3.5 的能力
 
 - **终稿审计 bounded auto-fix**：新增 final cleanup 残留清除、统计符号规范化、手动锚点插入、未使用文献条目移除四个修复器。所有修复器均为 preview-first，仅应用低风险、可逆编辑。
 - **终稿交付工作流**：`33-final-delivery/run_final_delivery.py` 一键编排证据生成、终稿审计检查、可选 bounded 修复和报告 bundle 重建。
@@ -67,37 +174,6 @@ LaTeX 项目 ───────┤                                           
 ### v3.3 亮点回顾
 
 - **Readiness Gate 集成** 的四层引用证据流水线继续保留，依然可以一键跑完四层引用证据流水线；V3.4 在其上把 final-audit 与本地 HTML 报告界面补齐。
-
----
-
-## 快速开始
-
-先用内置最小示例跑一遍检查流水线：
-
-```bash
-git clone https://github.com/quzhiii/thesis-skills.git
-cd thesis-skills
-
-test -d examples/minimal-latex-project
-
-python run_check_once.py \
-  --project-root examples/minimal-latex-project \
-  --ruleset university-generic \
-  --skip-compile
-```
-
-预期结果：`examples/minimal-latex-project/reports/` 下会生成 JSON 报告，包括 `run-summary.json` 和 `readiness-report.json`，并且不需要本机安装 LaTeX。
-
-如果你已经有自己的 LaTeX 论文项目：
-
-```bash
-python run_check_once.py \
-  --project-root thesis \
-  --ruleset university-generic \
-  --skip-compile
-```
-
-更多说明见 [`docs/quickstart.md`](docs/quickstart.md)。
 
 ---
 
@@ -191,7 +267,7 @@ Bounded auto-fix 模块（preview-first，仅低风险）：
 
 ### Citation Integrity 预览
 
-当前 `v3.5.0` 版本线把本地优先的 Citation Integrity 作为提交前引用检查的第一层：
+当前 `v3.6.0` 版本线把本地优先的 Citation Integrity 作为提交前引用检查的第一层：
 
 ```text
 References: BLOCK
@@ -450,7 +526,7 @@ python 32-claim-citation-html/build_claim_citation_html.py \
 
 ```text
 90-rules/packs/
- ├── university-generic/        # 通用高校论文启动包（默认、宽松）
+ ├── university-generic/        # 通用高校论文启动包（通用示例建议显式选择，宽松）
  ├── journal-generic/           # 通用期刊文章启动包（英文、精简）
  ├── tsinghua-thesis/           # 清华大学硕士/博士学位论文包
  │                              #   已按《研究生学位论文写作指南（202503）》做过首轮校准
@@ -458,7 +534,7 @@ python 32-claim-citation-html/build_claim_citation_html.py \
  └── demo-university-thesis/    # 非清华高校的具体示例包
 ```
 
-- `university-generic` 适合**大部分国内高校**的学位论文，规则覆盖面广、阈值适中。
+- `university-generic` 是通用论文的宽松启动包，并不代表已验证任何具体高校要求。
 - `tsinghua-thesis` 针对清华同学做了专门校准：引用格式按 GB/T 7714、中英混排参照学校写作指南、章节命名匹配中文学位论文惯例。对很多清华论文项目来说，这个包可以直接作为起点使用，但仍建议结合院系模板和本地要求再复核 1 轮。
 - `journal-generic` 适合英文期刊投稿场景，关闭了 CJK 特有规则（中英空格、全半角标点等）。
 
@@ -587,10 +663,10 @@ python 90-rules/export_pack.py \
 
 ---
 
-## Tested on
+## 平台兼容及实测范围
 
-- Python 3.10+
-- Windows / macOS / Linux
+- 面向 Windows、macOS 和 Linux 上的 Python 3.10+。
+- 已有上一版 Windows CLI 试跑与候选版 Linux 云端测试；macOS 实机和全量真实宿主端到端测试待完成。
 - `--skip-compile` demo 不需要 LaTeX；需要编译日志诊断时再去掉 `--skip-compile`
 
 ---
@@ -613,6 +689,7 @@ python 90-rules/export_pack.py \
 | 文档 | 用途 |
 |---|---|
 | [`docs/quickstart.md`](docs/quickstart.md) | 最小安装和首次检查运行 |
+| [`docs/tutorials/`](docs/tutorials/) | 分步教程：真实命令 + 报告证据 |
 | [`docs/examples.md`](docs/examples.md) | 输出预览和场景示例 |
 | [`docs/modules.md`](docs/modules.md) | 从 README 拆出的完整模块参考 |
 | [`docs/architecture.md`](docs/architecture.md) | 工作流与模块架构 |
@@ -621,7 +698,34 @@ python 90-rules/export_pack.py \
 
 ---
 
+## 教程
+
+每个教程只使用仓库自带的合成示例，展示原始命令、生成的报告证据，并明确说明人工复核从哪里接管：
+
+1. **提交前引用完整性检查**——声明你的输入文件、找出缺失/重复的引用 key、读懂 JSON / Markdown / CSV 报告，并了解检查器刻意不做的事：[`docs/tutorials/tutorial-01-citation-check.md`](docs/tutorials/tutorial-01-citation-check.md)
+2. *论文终检走查*——规划中；先在[教程索引](docs/tutorials/)里占位。
+3. *导师返修轮次*——规划中；先在[教程索引](docs/tutorials/)里占位。
+
+---
+
+## 反馈问题与参与贡献
+
+Issue 模板只收集维护者需要的信息，不含任何隐私内容：
+
+- [安装失败](https://github.com/quzhiii/thesis-skills/issues/new?template=install-failure.yml)——版本、环境与脱敏后的错误输出
+- [规则缺失](https://github.com/quzhiii/thesis-skills/issues/new?template=missing-rule-pack.yml)——学校、学位、指南版本与公开链接
+- [误报](https://github.com/quzhiii/thesis-skills/issues/new?template=false-positive.yml)——合成的最小复现
+
+请不要在 Issue 里粘贴论文正文、账号日志或个人数据；仓库自带的合成示例足以复现几乎全部检查行为。贡献规则与提 PR 前的测试清单见 [`CONTRIBUTING.md`](CONTRIBUTING.md)。
+
+---
+
 ## 历史迭代记录
+
+以下记录开发版本演进，已实际发布的产物以 GitHub Releases 为准。
+
+- `v3.6.0`：原生 Agent Skill、CLI 文件白名单和合成演示入口。
+- `v3.5.0`：有限自动修复与最终交付流程。
 
 - `v3.4.1`：打磨跨报告 HTML 导航，并校准重复的声明-引用支撑风险信号。
 - `v3.4.0`：加入终稿审计报告界面、引用审计 HTML 台账，以及保守的声明-引用支撑风险信号。
@@ -639,45 +743,18 @@ python 90-rules/export_pack.py \
 
 ## 如何同步后续更新
 
-无论你是第一次下载还是第一次 `git clone`，后续更新都**不会自动出现在你的本地**。
-
-你需要根据自己的获取方式手动更新：
-
-### 如果你是用 Git clone 下来的
-
-运行：
+Git clone 或 ZIP 都不会自动更新。Git 仓库先执行只读状态检查和获取远端引用：
 
 ```bash
-git pull origin main
-```
-
-这会把 GitHub 上最新提交的内容拉到你的本地仓库。
-
-如果你想先看远端有哪些更新，再决定是否同步：
-
-```bash
+git status --short
+git branch --show-current
 git fetch origin
-git log --oneline HEAD..origin/main
+git log --oneline --left-right HEAD...origin/main
 ```
 
-### 如果你是直接下载 ZIP
+确认位于干净的本地 main、没有本地独有提交后，才执行 `git merge --ff-only origin/main`；也可以继续使用已验证的发布 tag。如果有未提交修改、处于 detached HEAD、领先或分叉，先暂停更新，备份文件与本地提交，审阅后再整合；另建干净 clone 也是安全选择。不要强推、丢弃本地工作或覆盖旧目录。
 
-ZIP 只是一个快照，**不会自己同步更新**。
-
-后续要拿新版本，你有两种办法：
-
-1. 去 GitHub 重新下载新的 ZIP，然后手动替换本地目录
-2. 改用 `git clone`，以后只需要 `git pull`
-
-### 如果你已经在本地改过代码或文档
-
-本地有未提交修改时，直接更新更容易遇到冲突。先检查：
-
-```bash
-git status
-```
-
-如果看到有本地改动，建议先自己提交、备份，或者复制出一份，再去执行 `git pull`。
+用 ZIP 的用户应将新完整源码 ZIP 解压到另一目录，保留旧版本并试跑示例。原生 Skill 用户在新源码通过核验后重新运行同一安装命令，并重新加载宿主。安装器会替换同名 Skill 目录，先备份自定义内容。参见 [Skill 安装说明](docs/skills.md)。
 
 ---
 

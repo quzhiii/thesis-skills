@@ -2,8 +2,24 @@
 
 All notable changes to Thesis Skills are summarized here.
 
+## v3.6.0
+
+- Fixed Windows CRLF checkout builds: a change of line endings alone no longer invalidates protected example reports under the PEP 517 backend. Changed content and stale build files must still be rejected.
+- The final-audit HTML links to available evidence relative to its actual output location. Missing evidence, including external checks that were not run, is shown as UNKNOWN instead of a dead link.
+
+- Added three user-level Agent Skills in the standard `skills/<name>/SKILL.md` layout (agentskills.io specification): `thesis-audit` (read-only pre-submission audit with a prioritized, evidence-linked summary and openable HTML bundle), `citation-audit` (local bib/cite consistency with external metadata checks strictly opt-in; unconfirmed references stay UNKNOWN and are never labeled fabricated), and `thesis-review-handoff` (bounded Word↔LaTeX review export, advisor-feedback ingest, review package, re-check; writes need preview plus explicit confirmation).
+- Added a shared engine locator used by all skill scripts: engine root resolves from `--engine-root`, `THESIS_SKILLS_HOME`, an installer-written `engine.json` pointer, repository walk-up, or a pip install — so installed skills keep working without personal absolute paths baked into the repo.
+- Extended `install_openclaw.py` with a `skills` subcommand (`--host opencode|codex|claude|agents|openclaw` or `--target <dir>`) that installs the three user skills and writes the engine pointer; the legacy 39-module OpenClaw installer behavior is unchanged. `skills-manifest.json` gained a `user_skills` section as the single install source.
+- Added `examples/synthetic-submission-demo` (fully synthetic, clearly marked) used by E2E tests for the skills.
+- Added `tests/test_user_skills.py` (24 tests): spec compliance of SKILL.md frontmatter, no personal absolute paths, installer behavior, engine resolution including failure recovery, and script-level error paths.
+- Added `docs/skills.md` install/distribution guide (Git/manual verified; `npx skills add` documented as draft until the layout is published).
+
+- Tightened wheel/sdist publication: exact CLI resource allowlist, protected synthetic report snapshots, clean-source builds, and a regression for local report leakage.
+- Added bilingual safe update guidance and explicit distinction between source Skill installation and CLI-only Python distributions. Added a reproducible synthetic citation report demo.
+
 ## v3.5.0
 
+- Fixed wheel/sdist packaging so the `thesis-check` and `thesis-fix` console entries work after a clean `pip install`: the wheel now ships the top-level runner modules, all checker/fixer scripts, rule packs, adapters, and example projects (previously `packages = ["core"]` omitted them, causing `ModuleNotFoundError: No module named 'run_check_once'`).
 - Added bounded, preview-first auto-fix modules for final cleanup residue, statistical notation consistency, manual anchor insertion, and truly unused bibliography entries.
 - Added `33-final-delivery/run_final_delivery.py` to orchestrate citation evidence generation, final-audit checks, optional bounded fixes, and final report-bundle rebuild in one workflow.
 - Extended `run_fix_cycle.py` with `final-audit` and `all` modes so the new low-risk fixers can be reviewed before explicit application.

@@ -146,7 +146,7 @@ MIT 协议开源，规则、检查逻辑和修复策略都可查看和自定义�
 ### 区块标题
 当前公开版本明确支持什么，也明确不承诺什么
 
-### v3.5.0 已包含
+### v3.6.0 已包含
 - EndNote / Zotero 文献导入与同步
 - Word→LaTeX 迁移
 - LaTeX→Word 审阅友好导出
@@ -201,7 +201,7 @@ MIT 协议开源，规则、检查逻辑和修复策略都可查看和自定义�
 
 ## 8. Footer
 
-Thesis Skills v3.5.0 — MIT License — quzhiii/thesis-skills
+Thesis Skills v3.6.0 — MIT License — quzhiii/thesis-skills
 
 ---
 

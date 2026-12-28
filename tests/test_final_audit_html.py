@@ -1,17 +1,34 @@
 from __future__ import annotations
 
 import json
+from html.parser import HTMLParser
 import subprocess
 import sys
 import unittest
 from pathlib import Path
+from urllib.parse import unquote, urlsplit
 
+from core.final_audit import FINAL_AUDIT_SOURCES, build_final_audit_report
 from core.final_audit_html import render_final_audit_html, write_final_audit_html
 from tests.helpers import materialize_project, workspace_tempdir
 
 
 ROOT = Path(__file__).resolve().parents[1]
 CLI_SCRIPT = ROOT / "30-final-audit-html" / "build_final_audit_html.py"
+
+
+class _RenderedLinks(HTMLParser):
+    def __init__(self) -> None:
+        super().__init__()
+        self.hrefs: list[str] = []
+        self.labels: list[str] = []
+
+    def handle_starttag(self, tag, attrs):
+        if tag == "a" and "href" in dict(attrs):
+            self.hrefs.append(dict(attrs)["href"])
+
+    def handle_data(self, data):
+        self.labels.append(data.strip())
 
 
 class FinalAuditHtmlTest(unittest.TestCase):
@@ -186,6 +203,93 @@ class FinalAuditHtmlTest(unittest.TestCase):
         )
 
         self.assertIn("@media print", html)
+
+    def test_evidence_targets_and_unknowns_follow_output_location(self) -> None:
+        absent = {"external_verification", "doi_candidates", "url_verification"}
+        with workspace_tempdir("final-audit-links-") as base:
+            project = base / "课题 #1"
+            reports = project / "reports"
+            reports.mkdir(parents=True)
+            present = set()
+            missing = set()
+            for spec in FINAL_AUDIT_SOURCES:
+                target = project / spec.path
+                if spec.id in absent:
+                    missing.add(target.name)
+                else:
+                    target.write_text("{}", encoding="utf-8")
+                    present.add(target.name)
+            payload = build_final_audit_report(project, "university-generic")
+            raw = reports / "final-audit-report.json"
+            raw.write_text(json.dumps(payload), encoding="utf-8")
+            for output in (reports / "audit.html", base / "output" / "nested" / "audit.html"):
+                with self.subTest(layout=output.parent.name):
+                    write_final_audit_html(raw, output)
+                    parsed = _RenderedLinks()
+                    rendered = output.read_text(encoding="utf-8")
+                    parsed.feed(rendered)
+                    self.assertNotIn(str(base), rendered)
+                    targets = set()
+                    for href in parsed.hrefs:
+                        target = (output.parent / unquote(urlsplit(href).path)).resolve()
+                        if target.name in present | missing:
+                            self.assertNotIn(target.name, missing)
+                            self.assertEqual(target, (reports / target.name).resolve())
+                            self.assertTrue(target.is_file())
+                            targets.add(target.name)
+                    self.assertEqual(targets, present)
+                    for name in missing:
+                        self.assertIn("UNKNOWN · " + name, parsed.labels)
+
+    def test_cli_explicit_bundle_does_not_borrow_evidence_from_project(self) -> None:
+        with workspace_tempdir("final-audit-two-projects-") as base:
+            project = base / "new-project"
+            reports = project / "reports"
+            reports.mkdir(parents=True)
+            bundle = base / "导出 #1"
+            bundle.mkdir()
+            name = "final-cleanup-report.json"
+            only_in_project = "manual-anchor-report.json"
+            for filename in (name, only_in_project):
+                (reports / filename).write_text("{}", encoding="utf-8")
+            # The selected archived JSON claims both were present; only one
+            # companion survives in THIS bundle, with intentionally distinct bytes.
+            (bundle / name).write_text('{"archived":true}', encoding="utf-8")
+            selected = bundle / "snapshot #1.json"
+            selected.write_text(json.dumps(build_final_audit_report(project, "university-generic")), encoding="utf-8")
+            out = project / "rendered" / "detail.html"
+            proc = subprocess.run(
+                [sys.executable, str(CLI_SCRIPT), "--project-root", str(project),
+                 "--input", str(selected), "--output", str(out)], capture_output=True, text=True,
+            )
+            self.assertEqual(proc.returncode, 0, proc.stderr)
+            parsed = _RenderedLinks()
+            parsed.feed(out.read_text(encoding="utf-8"))
+            targets = {(out.parent / unquote(urlsplit(h).path)).resolve() for h in parsed.hrefs}
+            self.assertIn((bundle / name).resolve(), targets)
+            self.assertIn(selected.resolve(), targets)
+            self.assertNotIn((reports / name).resolve(), targets)
+            self.assertFalse(any(t.name == only_in_project for t in targets))
+            self.assertIn("UNKNOWN · " + only_in_project, parsed.labels)
+
+    def test_missing_or_stale_evidence_does_not_become_a_link(self) -> None:
+        with workspace_tempdir("final-audit-stale-") as base:
+            reports = base / "reports"
+            reports.mkdir()
+            cleanup = reports / "final-cleanup-report.json"
+            cleanup.write_text("{}", encoding="utf-8")
+            raw = reports / "final-audit-report.json"
+            raw.write_text(json.dumps(build_final_audit_report(base, "university-generic")), encoding="utf-8")
+            # One file disappeared since the audit; another appeared too late.
+            cleanup.unlink()
+            (reports / "missing-doi-candidates.json").write_text("{}", encoding="utf-8")
+            output = reports / "audit.html"
+            write_final_audit_html(raw, output)
+            parsed = _RenderedLinks()
+            parsed.feed(output.read_text(encoding="utf-8"))
+            for name in (cleanup.name, "missing-doi-candidates.json"):
+                self.assertFalse(any(name in href for href in parsed.hrefs))
+                self.assertIn("UNKNOWN · " + name, parsed.labels)
 
     def test_write_and_cli_generate_html(self) -> None:
         with workspace_tempdir("final-audit-html-") as base:

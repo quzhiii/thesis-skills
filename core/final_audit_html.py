@@ -2,7 +2,11 @@ from __future__ import annotations
 
 import html
 import json
+import os
 from pathlib import Path
+from urllib.parse import quote
+
+from .final_audit import FINAL_AUDIT_SOURCES
 
 
 I18N = {
@@ -266,7 +270,34 @@ def _lang_script() -> str:
 """
 
 
-def _dimension_card(name: str, dimension: dict[str, object], lang: str) -> str:
+# Evidence paths in the audit JSON are project-relative, not HTML-relative.
+# Use only file names declared by the audit producer; never follow paths from
+# the payload to look for arbitrary local files.
+_EVIDENCE_NAMES = {
+    alias: Path(spec.path).name
+    for spec in FINAL_AUDIT_SOURCES
+    for alias in (spec.path, Path(spec.path).name)
+}
+
+
+def _relative_href(target: Path, output_dir: Path) -> str | None:
+    try:
+        return quote(Path(os.path.relpath(target, output_dir)).as_posix(), safe="/")
+    except ValueError:  # Relative paths cannot cross drives on Windows.
+        return None
+
+
+def _evidence_link(raw: str, status: str, links: dict[str, str]) -> str:
+    name = _EVIDENCE_NAMES.get(raw)
+    if not name:
+        return "UNKNOWN"
+    href = links.get(name)
+    if href is None or status != "present":
+        return f"UNKNOWN · {_e(name)}"
+    return f'<a href="{_e(href)}">{_e(name)}</a>'
+
+
+def _dimension_card(name: str, dimension: dict[str, object], lang: str, links: dict[str, str]) -> str:
     verdict = str(dimension.get("verdict", "WARN"))
     evidence_status = str(dimension.get("evidence_status", "missing"))
     title = _title_text(str(dimension.get("title", name)), lang)
@@ -279,7 +310,7 @@ def _dimension_card(name: str, dimension: dict[str, object], lang: str) -> str:
         if value not in (None, ""):
             summary_bits.append(f"{key}: {_e(value)}")
     summary_html = " / ".join(summary_bits) if summary_bits else _text("no_compact_metrics", lang)
-    source_link = f'<a href="{_e(source)}">{_e(source)}</a>' if source else ""
+    source_link = _evidence_link(source, evidence_status, links)
     return f"""
       <article class="dimension verdict-{_e(verdict.lower())} evidence-{_e(evidence_status)}">
         <div class="dimension-top">
@@ -294,7 +325,7 @@ def _dimension_card(name: str, dimension: dict[str, object], lang: str) -> str:
 """
 
 
-def _issue_card(issue: dict[str, object], lang: str) -> str:
+def _issue_card(issue: dict[str, object], lang: str, links: dict[str, str]) -> str:
     verdict = str(issue.get("verdict", "WARN"))
     dimension = str(issue.get("dimension", ""))
     raw_title = str(issue.get("title", dimension))
@@ -303,7 +334,7 @@ def _issue_card(issue: dict[str, object], lang: str) -> str:
     source = str(issue.get("source", ""))
     evidence_status = str(issue.get("evidence_status", ""))
     risk_level = str(issue.get("risk_level", ""))
-    source_link = f'<a href="{_e(source)}">{_e(source)}</a>' if source else ""
+    source_link = _evidence_link(source, evidence_status, links)
     risk_class = f" risk-level-{_e(risk_level.lower())}" if risk_level else ""
     return f"""
       <article class="issue verdict-{_e(verdict.lower())}{risk_class}">
@@ -315,7 +346,7 @@ def _issue_card(issue: dict[str, object], lang: str) -> str:
 """
 
 
-def _source_row(source: dict[str, object], lang: str) -> str:
+def _source_row(source: dict[str, object], lang: str, links: dict[str, str]) -> str:
     path = str(source.get("path", ""))
     status = str(source.get("status", ""))
     required = _text("required", lang) if source.get("required") else _text("optional", lang)
@@ -325,19 +356,26 @@ def _source_row(source: dict[str, object], lang: str) -> str:
         <td>{_e(title)}</td>
         <td><span class="pill status-{_e(status)}">{_e(_status_text(status, lang))}</span></td>
         <td>{_e(required)}</td>
-        <td><a href="{_e(path)}">{_e(path)}</a></td>
+        <td>{_evidence_link(path, status, links)}</td>
       </tr>
 """
 
 
-def _related_reports(lang: str) -> str:
+def _related_reports(lang: str, nav: dict[str, str | None]) -> str:
     links = [
         ("index.html", _text("report_index", lang)),
         ("readiness-report.json", _text("readiness_json", lang)),
         (f"reference-audit-ledger.html#evidence-rows-{lang}", _text("reference_ledger_html", lang)),
         (f"claim-citation-triage.html#{lang}-review-groups", _text("claim_citation_html", lang)),
     ]
-    pills = "".join(f'<a class="nav-pill" href="{_e(path)}">{_e(label)}</a>' for path, label in links)
+    pills = ""
+    for path, label in links:
+        name, marker, fragment = path.partition("#")
+        href = nav.get(name, name)
+        if href is None:
+            pills += f'<span class="nav-pill">{_e(label)}</span>'
+        else:
+            pills += f'<a class="nav-pill" href="{_e(href + marker + fragment)}">{_e(label)}</a>'
     return f"""
       <section class="section nav-section">
         <div class="section-head"><h2>{_e(_text('related_reports', lang))}</h2><span class="meta">{_e(_text('related_reports_note', lang))}</span></div>
@@ -346,7 +384,7 @@ def _related_reports(lang: str) -> str:
 """
 
 
-def _render_lang_block(report: dict[str, object], lang: str) -> str:
+def _render_lang_block(report: dict[str, object], lang: str, links: dict[str, str], nav: dict[str, str | None]) -> str:
     overall = str(report.get("overall_verdict", "WARN"))
     summary = report.get("summary") if isinstance(report.get("summary"), dict) else {}
     dimensions = report.get("dimensions") if isinstance(report.get("dimensions"), dict) else {}
@@ -355,16 +393,18 @@ def _render_lang_block(report: dict[str, object], lang: str) -> str:
     sources = report.get("sources") if isinstance(report.get("sources"), list) else []
     next_actions = report.get("next_actions") if isinstance(report.get("next_actions"), list) else []
     dimension_cards = "".join(
-        _dimension_card(str(name), dimension, lang)
+        _dimension_card(str(name), dimension, lang, links)
         for name, dimension in dimensions.items()
         if isinstance(dimension, dict)
     )
-    blocker_cards = "".join(_issue_card(item, lang) for item in blockers if isinstance(item, dict)) or f'<p class="empty">{_e(_text("no_blockers", lang))}</p>'
-    warning_cards = "".join(_issue_card(item, lang) for item in warnings if isinstance(item, dict)) or f'<p class="empty">{_e(_text("no_warnings", lang))}</p>'
-    source_rows = "".join(_source_row(item, lang) for item in sources if isinstance(item, dict))
+    blocker_cards = "".join(_issue_card(item, lang, links) for item in blockers if isinstance(item, dict)) or f'<p class="empty">{_e(_text("no_blockers", lang))}</p>'
+    warning_cards = "".join(_issue_card(item, lang, links) for item in warnings if isinstance(item, dict)) or f'<p class="empty">{_e(_text("no_warnings", lang))}</p>'
+    source_rows = "".join(_source_row(item, lang, links) for item in sources if isinstance(item, dict))
     action_items = "".join(f"<li>{_e(_next_action_text(str(item), lang))}</li>" for item in next_actions) or f'<li>{_e(_text("no_next_actions", lang))}</li>'
     source_truth = _source_truth_text(str(summary.get("source_of_truth", "")), lang)
     headline = _headline_text(str(summary.get("headline", "")), overall, lang)
+    json_href = nav.get("final-audit-report.json", "final-audit-report.json")
+    json_link = f'<a href="{_e(json_href)}">final-audit-report.json</a>' if json_href else "final-audit-report.json"
     return f"""
     <section class="lang-panel" data-lang-panel="{lang}">
       <header>
@@ -414,15 +454,22 @@ def _render_lang_block(report: dict[str, object], lang: str) -> str:
           <tbody>{source_rows}</tbody>
         </table>
       </section>
-      {_related_reports(lang)}
-      <div class="raw-note">{_e(_text('generated_from', lang))} <a href="final-audit-report.json">final-audit-report.json</a>{_e(_text('regenerate_note', lang))}</div>
+      {_related_reports(lang, nav)}
+      <div class="raw-note">{_e(_text('generated_from', lang))} {json_link}{_e(_text('regenerate_note', lang))}</div>
     </section>
 """
 
 
-def render_final_audit_html(report: dict[str, object]) -> str:
-    zh_block = _render_lang_block(report, "zh")
-    en_block = _render_lang_block(report, "en")
+def render_final_audit_html(
+    report: dict[str, object],
+    *,
+    evidence_links: dict[str, str] | None = None,
+    navigation_links: dict[str, str | None] | None = None,
+) -> str:
+    links = evidence_links or {}
+    nav = navigation_links or {}
+    zh_block = _render_lang_block(report, "zh", links, nav)
+    en_block = _render_lang_block(report, "en", links, nav)
     return f"""<!DOCTYPE html>
 <html lang="zh-CN" data-lang="zh">
 <head>
@@ -497,7 +544,25 @@ def render_final_audit_html(report: dict[str, object]) -> str:
 
 
 def write_final_audit_html(report_path: str | Path, output: str | Path) -> None:
+    report_path = Path(report_path)
     report = _load_json(report_path)
     output = Path(output)
     output.parent.mkdir(parents=True, exist_ok=True)
-    output.write_text(render_final_audit_html(report), encoding="utf-8")
+    # An explicitly selected snapshot must never borrow same-named evidence
+    # from a different project, the output directory, or the working directory.
+    report_dir = report_path.parent.resolve()
+    links = {}
+    for name in set(_EVIDENCE_NAMES.values()):
+        target = report_dir / name
+        if not target.is_symlink() and target.is_file():
+            href = _relative_href(target, output.parent)
+            if href is not None:
+                links[name] = href
+    # Some navigation pages are built later in the same pipeline.
+    nav = {name: _relative_href(report_dir / name, output.parent) for name in (
+        "index.html", "readiness-report.json", "reference-audit-ledger.html", "claim-citation-triage.html",
+    )}
+    if "readiness-report.json" not in links:
+        nav["readiness-report.json"] = None
+    nav["final-audit-report.json"] = _relative_href(report_path, output.parent)
+    output.write_text(render_final_audit_html(report, evidence_links=links, navigation_links=nav), encoding="utf-8")

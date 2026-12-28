@@ -1,6 +1,6 @@
 # Quickstart
 
-This guide runs the sample project without requiring a LaTeX installation.
+This guide runs the sample project without requiring a LaTeX installation. For Agent Skills, use a full repository source checkout/ZIP and follow [the installation guide](skills.md); Python wheel and sdist provide the CLI only. The default engine does not make external metadata requests.
 
 ## Requirements
 
@@ -111,9 +111,15 @@ python 30-final-audit-html/build_final_audit_html.py \
 python 31-reference-ledger-html/build_reference_audit_ledger_html.py \
   --project-root path/to/your/thesis
 
+python 20-check-claim-citation/check_claim_citation.py \
+  --project-root path/to/your/thesis \
+  --ruleset university-generic
+
 python 32-claim-citation-html/build_claim_citation_html.py \
   --project-root path/to/your/thesis
 ```
+
+> `32-claim-citation-html` reads `reports/claim-citation-triage-report.json`, so run `20-check-claim-citation/check_claim_citation.py` first (as shown above), or pass `--input` to point at an existing triage report.
 
 ## 5. What to inspect first
 

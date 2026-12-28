@@ -4,7 +4,7 @@
 
 `v1.0.0` was the public-story stabilization milestone for `thesis-skills`.
 
-`v3.5.0` is the current documented public release line: the stabilized `v1.0` workflow story plus the shipped Citation Integrity additions from `v1.1.0`, `v1.2.0`, the V2.0 external metadata verification layer, the V3.0 hallucination risk scoring layer, the V3.1 claim-citation support triage layer, the V3.3 reference verification hardening layer, and the V3.4 final-audit / report-UX layer, with patch-level cross-report navigation polish and support-risk heuristic calibration, plus the V3.5 bounded auto-fix and final delivery workflow.
+`v3.6.0` is the current documented public release line: the stabilized `v1.0` workflow story plus the shipped Citation Integrity additions from `v1.1.0`, `v1.2.0`, the V2.0 external metadata verification layer, the V3.0 hallucination risk scoring layer, the V3.1 claim-citation support triage layer, the V3.3 reference verification hardening layer, and the V3.4 final-audit / report-UX layer, with patch-level cross-report navigation polish and support-risk heuristic calibration, plus the V3.5 bounded auto-fix and final delivery workflow.
 
 ```text
 bibliography intake
@@ -52,7 +52,7 @@ Design rules that stay in effect:
 
 ## Current Workflow Status
 
-All listed workflow families remain part of the current `v3.5.0` public contract:
+All listed workflow families remain part of the current `v3.6.0` public contract:
 
 | Workflow | Status | Entrypoint |
 |---|---|---|
@@ -135,10 +135,11 @@ All listed workflow families remain part of the current `v3.5.0` public contract
 | v3.4.0 | Final-audit foundation checkers, final-audit/report HTML surfaces, reference-audit ledger, and conservative claim-citation support-risk signals |
 | v3.4.1 | Cross-report HTML navigation polish and duplicate support-risk signal calibration |
 | v3.5.0 | Bounded auto-fix for final-audit findings, final delivery workflow, and fix cycle integration |
+| v3.6.0 | Native Agent Skills, source installation, explicit CLI package allowlist, synthetic demo and onboarding |
 
-## Post-v3.5.0 Product Roadmap
+## Post-v3.6.0 Product Roadmap
 
-`v3.5.0` is the current product baseline, not a stepping stone that forces the next feature to become `v4.0.0` or `v5.0.0`.
+`v3.6.0` is the current product baseline, not a stepping stone that forces the next feature to become `v4.0.0` or `v5.0.0`.
 
 Future work should be organized as product tracks. Reserve a new major version only when the public contract changes in a large way: a new user workflow, a new artifact family, a new distribution model, or a capability that materially changes user expectations. Smaller improvements should stay in the current release line or become minor/patch releases.
 
@@ -337,7 +338,7 @@ Showcase work must follow the same bounded philosophy as code: no marketing copy
 
 ## Recent Execution Status
 
-Given the current repository state at `v3.5.0`, the recent hardening sequence is:
+Given the current repository state at `v3.6.0`, the recent hardening sequence is:
 
 1. **Build claim-citation HTML**: completed with a static local `reports/claim-citation-triage.html` surface for support-review labels, risk signals, clusters, and citation-needed candidates.
 2. **Polish cross-report navigation**: completed across claim-citation, readiness, final-audit, reference ledger, and raw JSON / CSV artifacts.

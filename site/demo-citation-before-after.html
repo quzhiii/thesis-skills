@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>提交前引用完整性：前后对照演示 | Thesis Skills v3.6.0</title>
+    <meta name="description" content="Thesis Skills v3.6.0 本地 Citation Integrity 检查的前后对照演示：同一份代码在仓库自带合成示例上的真实报告输出，含复现命令、退出码与人工复核边界。">
+    <link rel="stylesheet" href="editorial-theme.css">
+    <style>
+        .demo-main {
+            max-width: 1180px;
+            margin: 0 auto;
+            padding: 48px 32px 96px;
+        }
+        .demo-hero-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            font-family: var(--font-mono);
+            font-size: 12px;
+            letter-spacing: 0.08em;
+            color: var(--brand);
+            border: 1px solid var(--brand-line);
+            border-radius: 999px;
+            padding: 6px 14px;
+            background: var(--brand-wash);
+        }
+        .demo-title {
+            font-family: var(--font-display);
+            font-size: clamp(30px, 4vw, 44px);
+            line-height: 1.25;
+            margin: 20px 0 10px;
+        }
+        .demo-lede {
+            color: var(--muted);
+            max-width: 760px;
+            margin: 0 0 24px;
+        }
+        .synthetic-banner {
+            border: 1px solid var(--line-strong);
+            border-left: 4px solid var(--accent);
+            background: var(--surface-soft);
+            border-radius: 12px;
+            padding: 14px 18px;
+            font-size: 14px;
+            color: var(--muted);
+            margin: 0 0 32px;
+        }
+        .synthetic-banner strong { color: var(--ink); }
+        .demo-section-title {
+            font-family: var(--font-display);
+            font-size: 22px;
+            margin: 44px 0 14px;
+            padding-top: 18px;
+            border-top: 1px solid var(--line);
+        }
+        .repro-card {
+            background: var(--surface-strong);
+            border: 1px solid var(--line);
+            border-radius: 14px;
+            padding: 20px 22px;
+            box-shadow: var(--shadow-md);
+        }
+        .repro-card pre {
+            margin: 8px 0;
+            padding: 14px 16px;
+            background: rgba(35, 24, 31, 0.045);
+            border-radius: 10px;
+            overflow-x: auto;
+            font-family: var(--font-mono);
+            font-size: 13px;
+            line-height: 1.6;
+        }
+        .repro-note { font-size: 13px; color: var(--muted); margin: 6px 0 0; }
+        .compare-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 22px;
+            margin-top: 18px;
+        }
+        .report-card {
+            border-radius: 14px;
+            padding: 22px;
+            border: 1px solid var(--line);
+            background: var(--surface-strong);
+            box-shadow: var(--shadow-md);
+            min-width: 0;
+        }
+        .report-card.before { border-top: 5px solid #a03d3d; }
+        .report-card.after { border-top: 5px solid #3f7d52; }
+        .report-label {
+            font-family: var(--font-mono);
+            font-size: 12px;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            color: var(--soft);
+        }
+        .report-verdict {
+            font-family: var(--font-display);
+            font-size: 28px;
+            margin: 6px 0 2px;
+        }
+        .report-card.before .report-verdict { color: #a03d3d; }
+        .report-card.after .report-verdict { color: #3f7d52; }
+        .report-source { font-size: 12.5px; color: var(--muted); margin: 0 0 12px; }
+        .report-card pre {
+            margin: 0;
+            padding: 14px 16px;
+            border-radius: 10px;
+            background: rgba(35, 24, 31, 0.045);
+            overflow-x: auto;
+            font-family: var(--font-mono);
+            font-size: 12.5px;
+            line-height: 1.65;
+            white-space: pre-wrap;
+            word-break: break-word;
+        }
+        .artifact-list { font-size: 14px; color: var(--muted); }
+        .artifact-list code {
+            font-family: var(--font-mono);
+            background: rgba(91, 61, 104, 0.08);
+            border-radius: 6px;
+            padding: 2px 6px;
+            font-size: 12.5px;
+        }
+        .boundary-list { padding-left: 0; list-style: none; margin: 0; }
+        .boundary-list li {
+            position: relative;
+            padding-left: 26px;
+            margin: 10px 0;
+            font-size: 14.5px;
+            color: var(--muted);
+        }
+        .boundary-list li::before {
+            content: "—";
+            position: absolute;
+            left: 0;
+            color: var(--brand);
+            font-family: var(--font-mono);
+        }
+        .demo-footer-nav {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 14px;
+            margin-top: 40px;
+            padding-top: 18px;
+            border-top: 1px solid var(--line);
+            font-size: 14px;
+        }
+        .demo-footer-nav a { color: var(--brand); }
+    </style>
+</head>
+<body>
+    <div class="page">
+        <div class="page-frame">
+            <header class="issue-bar">
+                <div class="issue-block">
+                    <span class="issue-chip">Demo 001</span>
+                    <span>before / after</span>
+                </div>
+                <div class="issue-title">
+                    <span class="issue-kicker">Thesis Skills</span>
+                    <span class="issue-note">v3.6.0</span>
+                </div>
+                <div class="issue-meta">
+                    <span>synthetic demo</span>
+                    <span>2026.12</span>
+                </div>
+            </header>
+
+            <nav class="site-nav" aria-label="主导航">
+                <a class="brand-link" href="index.html">
+                    <span class="brand-mark">TS</span>
+                    <span class="brand-copy">
+                        <strong>Thesis Skills</strong>
+                        <span>product home</span>
+                    </span>
+                </a>
+                <div class="nav-links">
+                    <a href="index.html">首页</a>
+                    <a href="quickstart.html">快速上手</a>
+                    <a href="artifact-gallery.html">输出样例</a>
+                    <a href="https://github.com/quzhiii/thesis-skills" class="nav-cta" target="_blank" rel="noopener">GitHub</a>
+                </div>
+            </nav>
+
+            <main class="editorial-main">
+                <div class="demo-main">
+                    <span class="demo-hero-tag">Citation Integrity · 本地一致性检查 · 前后对照</span>
+                    <h1 class="demo-title">提交前引用完整性：同一份代码，报告差在哪里</h1>
+                    <p class="demo-lede">
+                        左右两份报告都由 <code style="font-family:var(--font-mono);font-size:13px;">10-check-references/check_references.py</code> 直接生成：
+                        「之前」是仓库故意写坏的示例 <code style="font-family:var(--font-mono);font-size:13px;">examples/citation-integrity-broken</code>，「之后」是修好后的对照示例 <code style="font-family:var(--font-mono);font-size:13px;">examples/citation-integrity-clean</code>。
+                        原始报告来自 v3.5 开发线；v3.6 沿用同一检查器。下面提供复现命令与预期退出码，供本地核对实际输出。
+                    </p>
+
+                    <div class="synthetic-banner">
+                        <strong>数据说明：合成示例。</strong>
+                        本页所有引用条目（Smith, Jane / Doe, Jane / Chen, Wei 等）与论文内容均为仓库自带的合成演示数据，不含任何真实论文、作者或文献。
+                        报告文字为检查器真实输出（Markdown 摘录，未改动判词）。证据记录于 2026-12-26，Windows 11，Python 3.11。
+                    </div>
+
+                    <h2 class="demo-section-title">如何复现</h2>
+                    <div class="repro-card">
+                        <pre>git clone https://github.com/quzhiii/thesis-skills.git
+cd thesis-skills
+
+# 之前：故意写坏的示例（预期退出码 1 —— 业务结果“发现问题”，不是崩溃）
+python 10-check-references/check_references.py \
+  --project-root examples/citation-integrity-broken \
+  --ruleset university-generic
+
+# 之后：修复后的对照示例（预期退出码 0）
+python 10-check-references/check_references.py \
+  --project-root examples/citation-integrity-clean \
+  --ruleset university-generic</pre>
+                        <p class="repro-note">
+                            只需要 Python 3.10+，无需 LaTeX / API key / 账号。示例请始终显式传 <code style="font-family:var(--font-mono);">--ruleset university-generic</code>；
+                            省略该参数时脚本默认使用清华规则包，会把通用示例判成 BLOCK（已知默认值问题）。退出码约定见 CONTRIBUTING.md：0 通过、1 存在质量问题、2 输入错误、3 运行失败。
+                        </p>
+                    </div>
+
+                    <h2 class="demo-section-title">报告对照</h2>
+                    <div class="compare-grid">
+                        <article class="report-card before">
+                            <span class="report-label">Before · 故意写坏</span>
+                            <div class="report-verdict">Status: BLOCK</div>
+                            <p class="report-source">examples/citation-integrity-broken/reports/citation-integrity-report.md（真实输出摘录）</p>
+<pre># Citation Integrity Report
+
+**Status:** BLOCK
+
+## Summary
+
+- `bib_entries`: 6
+- `cited_keys`: 2
+- `missing_cited_keys`: 1
+- `duplicate_bib_keys`: 1
+- `unused_bib_entries`: 4
+
+## Blocking Issues
+
+- `CI-DUPLICATE-KEY-CONFLICT` ref/refs.bib|ref/refs.bib:9 - Duplicate bibliography key `duplicate2024` appears in multiple entries.
+- `CI-LOG-UNDEFINED-CITATION` main.tex:5 - Citation undefined during compilation: missing2024
+- `CI-MISSING-KEY` main.tex:5 - Citation key `missing2024` is cited but not found in bibliography files.</pre>
+                            <p class="repro-note" style="margin-top:12px;">
+                                另有 10 条 WARN（缺 DOI、年份非数字、DOI 格式错误、未使用条目、缺失图表 label、缺 publisher 等），
+                                每条都带 <code style="font-family:var(--font-mono);">file:line</code> 定位与建议动作，完整列表见运行后的 Markdown / JSON / CSV 报告。
+                            </p>
+                        </article>
+
+                        <article class="report-card after">
+                            <span class="report-label">After · 修复后</span>
+                            <div class="report-verdict">Status: PASS</div>
+                            <p class="report-source">examples/citation-integrity-clean/reports/citation-integrity-report.md（真实输出摘录）</p>
+<pre># Citation Integrity Report
+
+**Status:** PASS
+
+## Summary
+
+- `bib_entries`: 1
+- `cited_keys`: 1
+- `missing_cited_keys`: 0
+- `duplicate_bib_keys`: 0
+- `unused_bib_entries`: 0
+
+## Blocking Issues
+
+- None
+
+## Warnings
+
+- None</pre>
+                            <p class="repro-note" style="margin-top:12px;">
+                                PASS 的含义是“本地一致性成立”：所有被引 key 都能解析、无重复、无字段警告。
+                                它不代表这些文献真实存在或内容恰当——那一步永远是人工复核。
+                            </p>
+                        </article>
+                    </div>
+
+                    <h2 class="demo-section-title">每次运行会写出什么</h2>
+                    <p class="artifact-list">
+                        每次运行在示例的 <code>reports/</code> 目录写出 4 个文件：
+                        <code>check_references-report.json</code>、<code>citation-integrity-report.json</code>（机器可读的 source of truth，逐条含 code / severity / file / line / evidence / suggested_action）、
+                        <code>citation-integrity-report.md</code>（人类可读摘要）、<code>citation-issues.csv</code>（表格化，可直接交给导师或服务方复核）。
+                        检查过程不修改示例中的任何源文件。
+                    </p>
+
+                    <h2 class="demo-section-title">人工复核边界</h2>
+                    <ul class="boundary-list">
+                        <li>Citation Integrity 只检查本地声明范围内的一致性：被引 key 与文献条目的对应、重复 key、字段格式、编译日志中的 undefined citation。</li>
+                        <li>不联网查询 CrossRef / OpenAlex / Semantic Scholar；BLOCK 或 PASS 都不是“文献真实性”的判定。</li>
+                        <li>从不自动插入、删除或改写引用与文献条目；仓库内的修复模块一律 preview/dry-run 优先，需要你逐项确认。</li>
+                        <li>BLOCK 是需要修复前的问题，WARN 是需要你决策的问题；检查器给出的 suggested action 只是复核提示，不是最终结论。</li>
+                        <li>中文文献条目同样做本地一致性检查；能否在外部数据库中查到属于另一层 opt-in 的验证，不在本演示范围内。</li>
+                    </ul>
+
+                    <div class="demo-footer-nav">
+                        <a href="quickstart.html">3 分钟跑通示例 →</a>
+                        <a href="https://github.com/quzhiii/thesis-skills/blob/main/docs/tutorials/tutorial-01-citation-check.md" target="_blank" rel="noopener">教程 1：提交前引用完整性检查 →</a>
+                        <a href="https://github.com/quzhiii/thesis-skills" target="_blank" rel="noopener">GitHub 仓库 →</a>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+</body>
+</html>

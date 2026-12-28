@@ -1,0 +1,73 @@
+name: False positive / 误报
+description: The checker reports a problem that is not actually a problem / 检查器报告了实际不存在的问题
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        To fix a false positive we must reproduce it — with **synthetic** content only. Please do not paste your thesis; build a minimal example from the demo projects instead.
+        修复误报必须先复现——请只用**合成**内容。不要粘贴论文原文；请基于仓库自带 demo 项目构造最小示例。
+
+  - type: dropdown
+    id: checker
+    attributes:
+      label: Which checker / 哪个检查器
+      options:
+        - 10-check-references / citation integrity
+        - 11-check-language / 12-check-format / 13-check-content
+        - 14-check-language-deep
+        - 19-check-hallucination-risk
+        - 20-check-claim-citation
+        - 23 / 25 / 26 final-audit foundation checks
+        - 16-check-readiness
+        - Other / 其他
+    validations:
+      required: true
+
+  - type: input
+    id: ruleset
+    attributes:
+      label: Ruleset used / 使用的规则包
+      description: e.g. university-generic, tsinghua-thesis, or your custom pack
+    validations:
+      required: true
+
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Minimal reproduction / 最小复现步骤
+      description: |
+        Exact commands plus the smallest synthetic files that trigger the report (you may start from `examples/citation-integrity-clean`). Replace real titles/authors with placeholders.
+        给出精确命令，以及能触发该报告的最小合成文件（可从 examples/citation-integrity-clean 改造）；真实标题/作者请替换为占位符。
+      render: text
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected vs actual / 期望结果与实际结果
+      description: What the report claims, and why that is wrong for your ruleset / 报告说了什么，以及按你的规则包为什么算错
+    validations:
+      required: true
+
+  - type: textarea
+    id: report-snippet
+    attributes:
+      label: Report snippet (sanitized) / 报告片段（已脱敏）
+      description: The JSON issue entry or Markdown lines showing the false finding / 显示该误报的 JSON 条目或 Markdown 行
+      render: text
+    validations:
+      required: false
+
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Checklist / 检查清单
+      options:
+        - label: Reproduction uses synthetic content only (no thesis text) / 复现只使用合成内容（无论文正文）
+          required: true
+        - label: The same command reproduces the finding on the stated ruleset / 同一命令在所述规则包下可复现该误报
+          required: true
+        - label: I searched existing issues for this checker code / 已搜索是否已有同类 Issue
+          required: true

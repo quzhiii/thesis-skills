@@ -1,10 +1,10 @@
-# Thesis Skills v3.5.0
+# Thesis Skills v3.6.0
 
 <div align="center">
 
 **Deterministic thesis workflow tools for citation sync, format checks, review handoff, and pre-submission readiness.**
 
-Spend your time thinking, not fixing formatting.
+Catch citation, format, and readiness problems in your thesis before your advisor, reviewer, or school does — with checkable, repeatable, auditable reports instead of another round of manual proofreading.
 
 [![Python](https://img.shields.io/badge/python-3.10%2B-blue?logo=python&logoColor=white)](https://www.python.org/)
 [![License](https://img.shields.io/github/license/quzhiii/thesis-skills)](LICENSE)
@@ -13,9 +13,110 @@ Spend your time thinking, not fixing formatting.
 
 [中文文档](README.zh-CN.md) · **English** · [Showcase](https://quzhiii.github.io/thesis-skills)
 
-[What's New](#whats-new-in-v350) · [Quickstart](#quickstart) · [Outputs](#outputs) · [Scenarios](#scenarios) · [Updating](#updating-your-local-copy) · [Rule Packs](#rule-packs) · [Creating Your Own](#creating-your-own-school-rule-pack) · [Boundaries](#boundaries)
+[Try it](#try-it-in-3-minutes-no-latex-needed) · [Which entry fits you](#which-entry-fits-you) · [Report preview](#what-a-real-report-looks-like) · [Inputs / Outputs](#inputs-and-outputs) · [What's New](#whats-new-in-v360) · [Outputs](#outputs) · [Scenarios](#scenarios) · [Tutorials](#tutorials) · [Rule Packs](#rule-packs) · [Updating](#updating-your-local-copy) · [Boundaries](#boundaries)
 
 </div>
+
+---
+
+## Try it in 3 minutes (no LaTeX needed)
+
+Allow about 3 minutes after Git and Python 3.10+ are ready (download time varies). The local check requires no LaTeX, no API key or account, and makes no external metadata requests. A connected AI host may have its own data-handling policy.
+
+```bash
+git clone https://github.com/quzhiii/thesis-skills.git
+cd thesis-skills
+
+python run_check_once.py \
+  --project-root examples/minimal-latex-project \
+  --ruleset university-generic \
+  --skip-compile
+```
+
+The command writes JSON reports into `examples/minimal-latex-project/reports/` (including `run-summary.json` and `readiness-report.json`) without modifying any thesis file. The preceding release-line demo was run on Windows 11 with clean Python 3.11 / 3.13 environments and no LaTeX installed; a `WARN` readiness verdict is a normal business result here, not a crash. Step-by-step details (including PowerShell) live in [`docs/quickstart.md`](docs/quickstart.md).
+
+> Always pass `--ruleset university-generic` for this built-in sample. If you omit `--ruleset`, the script's built-in default targets Tsinghua-specific rules and will `BLOCK` this generic sample — a known default under review, documented in [`docs/roadmap.md`](docs/roadmap.md).
+
+---
+
+## Which entry fits you?
+
+**I use a local AI agent.** Install the three native skills from a full source checkout (or extracted repository ZIP). The Python installer copied all three skills into isolated OpenCode/Codex-style home directories; live invocation and discovery depend on the host version. Back up any customized same-name skills before running the installer.
+
+```bash
+python install_openclaw.py skills --host opencode
+# or:
+python install_openclaw.py skills --host codex
+```
+
+Run from the cloned repository and reload the host. Keep the source directory: installed skills use it as the local engine. Claude, OpenClaw and `npx skills add` have not had a live host acceptance test for this release. Details and status: [Skill installation](docs/skills.md). The wheel and Python sdist are CLI-only, not Skill installers.
+
+Try this prompt after installation (or use it against the cloned repository without installing a Skill):
+
+```text
+Use the thesis-audit Skill on the synthetic project
+<path-to-thesis-skills>/examples/minimal-latex-project first.
+If the Skill is not installed, use the cloned repository and run
+run_check_once.py with --ruleset university-generic --skip-compile.
+Do not edit manuscript files, send data externally, or run external
+metadata verification. Open the HTML report if produced, otherwise read
+run-summary.json and citation-integrity-report.md. Explain the findings and
+next steps using evidence and file:line locations; do not claim school approval.
+```
+
+**I'm a CLI / LaTeX user.** The command above is your entry point. Run it on the sample first, then point `--project-root` at your own LaTeX project. Compile-log diagnostics switch on once you remove `--skip-compile` and have a LaTeX toolchain.
+
+**I work in Word only.** Honest limits up front: Thesis Skills is a CLI for LaTeX-centered workflows. The Word-related parts (bibliography intake from Word, LaTeX→Word review export, Word feedback ingest) support review handoff. They are **not** automatic Windows typesetting and will not format your school's Word template for you.
+
+> **Morgood Format** is a separate, optional future product; it is not part of this free, open-source CLI, and nothing here depends on it.
+
+---
+
+## What a real report looks like
+
+The excerpts below are the checker's actual Markdown output on the repository's synthetic demo projects (synthetic inputs, no real thesis content anywhere).
+
+Before — `examples/citation-integrity-broken`, a deliberately broken bibliography (exit code 1 is a business finding here, not a crash):
+
+```text
+# Citation Integrity Report
+
+**Status:** BLOCK
+
+## Blocking Issues
+
+- `CI-DUPLICATE-KEY-CONFLICT` ref/refs.bib|ref/refs.bib:9 - Duplicate bibliography key `duplicate2024` appears in multiple entries.
+- `CI-LOG-UNDEFINED-CITATION` main.tex:5 - Citation undefined during compilation: missing2024
+- `CI-MISSING-KEY` main.tex:5 - Citation key `missing2024` is cited but not found in bibliography files.
+```
+
+After — `examples/citation-integrity-clean`, the fixed counterpart:
+
+```text
+# Citation Integrity Report
+
+**Status:** PASS
+
+## Blocking Issues
+
+- None
+```
+
+The full before/after page with the exact commands to reproduce both reports is [`site/demo-citation-before-after.html`](site/demo-citation-before-after.html) — a static HTML file, open it in any browser; the [browser preview](https://quzhiii.github.io/thesis-skills/demo-citation-before-after.html) is available after the approved Pages update.
+
+Boundary: Citation Integrity checks local consistency only (missing, duplicate, or unused keys, field warnings, compile-log references). It does not query external databases and never auto-inserts or rewrites citations.
+
+---
+
+## Inputs and outputs
+
+| You provide (default local engine; no external query) | You get |
+|---|---|
+| A LaTeX project (`.tex` + `.bib`) | Deterministic check reports (JSON / Markdown / CSV), a `PASS / WARN / BLOCK` readiness verdict, and local HTML reading pages |
+| A Word bibliography or review round (`.docx`) | LaTeX-ready bibliography intake, review-friendly Word export, normalized feedback ingest |
+| Your school's rule pack (3 YAML files) | Calibrated checks plus lint and a versioned export bundle for sharing |
+
+The default path needs only Python 3.10+ — no account, no paid API, no thesis upload. External metadata verification (CrossRef / OpenAlex / Semantic Scholar) is opt-in and advisory only.
 
 ---
 
@@ -38,22 +139,28 @@ LaTeX project ────┤                                           ├─�
 
 The goal is simple: turn scattered, manual, error-prone thesis finishing work into a workflow that is **checkable, repeatable, and auditable**.
 
-For repetitive finishing work, the expected time savings are concrete:
+For repetitive finishing work, the expected time savings are engineering estimates, not measured benchmarks:
 
 | Workflow | Manual baseline | With Thesis Skills | Speedup |
 |---|---:|---:|---:|
-| Bibliography intake | 30-60 min | 2-5 min | **~10× faster** |
-| Word ↔ LaTeX review handoff | 1-3 hrs | 5-10 min | **~15× faster** |
-| Deterministic format checks | 1-3 hrs | 2-5 min | **~20× faster** |
-| Safe report-driven fixes | 1-2 hrs | 5-10 min | **~10× faster** |
-| Pre-submission readiness review | 30-60 min | 1-2 min | **~30× faster** |
-| Defense prep inventory | 2-4 hrs | 10-15 min | **~15× faster** |
+| Bibliography intake | 30-60 min | 2-5 min | **~10× faster (estimate)** |
+| Word ↔ LaTeX review handoff | 1-3 hrs | 5-10 min | **~15× faster (estimate)** |
+| Deterministic format checks | 1-3 hrs | 2-5 min | **~20× faster (estimate)** |
+| Safe report-driven fixes | 1-2 hrs | 5-10 min | **~10× faster (estimate)** |
+| Pre-submission readiness review | 30-60 min | 1-2 min | **~30× faster (estimate)** |
+| Defense prep inventory | 2-4 hrs | 10-15 min | **~15× faster (estimate)** |
 
-> Time savings are conservative estimates for repetitive formatting and handoff work. Thesis Skills does not replace writing, thinking, advisor judgment, or institutional confirmation.
+> The speedup figures above are engineering estimates for repetitive formatting and handoff work, not measured benchmarks, and do not promise specific results; actual time savings depend on the project. Thesis Skills does not replace writing, thinking, advisor judgment, or institutional confirmation.
 
 ---
 
-## What's new in v3.5.0
+## What's new in v3.6.0
+
+- **Native Agent Skills**: install `thesis-audit`, `citation-audit` and `thesis-review-handoff` from the source repository for local, evidence-first workflows.
+- **Safer packaging**: CLI distributions include only approved files and guard against generated report leakage. The repository ZIP is the Skill distribution.
+- **First-use guide**: a reproducible citation before/after demo and clearer update/install instructions.
+
+### v3.5 highlights (retained)
 
 - **Bounded auto-fix for final-audit findings**: new fixers for final cleanup residue, statistical notation normalization, manual anchor insertion, and unused bibliography entry removal. All fixers are preview-first and only apply low-risk, reversible edits.
 - **Final delivery workflow**: `33-final-delivery/run_final_delivery.py` orchestrates evidence generation, final-audit checks, optional bounded fixes, and bundle rebuild in one command.
@@ -67,37 +174,6 @@ For repetitive finishing work, the expected time savings are concrete:
 ### v3.3 highlights recap
 
 - **Readiness Gate Integration** with the four-layer citation evidence pipeline remains in place; V3.4 built on top of that with final-audit and local HTML report surfaces.
-
----
-
-## Quickstart
-
-Run the built-in sample project through the check pipeline:
-
-```bash
-git clone https://github.com/quzhiii/thesis-skills.git
-cd thesis-skills
-
-test -d examples/minimal-latex-project
-
-python run_check_once.py \
-  --project-root examples/minimal-latex-project \
-  --ruleset university-generic \
-  --skip-compile
-```
-
-Expected result: JSON reports are written to `examples/minimal-latex-project/reports/`, including `run-summary.json` and `readiness-report.json`, without requiring a local LaTeX installation.
-
-If you already have a LaTeX thesis project:
-
-```bash
-python run_check_once.py \
-  --project-root thesis \
-  --ruleset university-generic \
-  --skip-compile
-```
-
-More details: [`docs/quickstart.md`](docs/quickstart.md).
 
 ---
 
@@ -191,7 +267,7 @@ Example JSON snippets and demo walkthroughs: [`docs/examples.md`](docs/examples.
 
 ### Citation Integrity preview
 
-The current v3.5.0 release line keeps local Citation Integrity as the first layer of pre-submission reference checking:
+The current v3.6.0 release line keeps local Citation Integrity as the first layer of pre-submission reference checking:
 
 ```text
 References: BLOCK
@@ -517,7 +593,7 @@ Rule packs are the most important concept in Thesis Skills: they encode your ins
 
 ```text
 90-rules/packs/
- ├── university-generic/        # Generic university thesis starter (default, permissive)
+ ├── university-generic/        # Generic university thesis starter (explicit choice for generic demo, permissive)
  ├── journal-generic/           # Generic journal article starter (English, minimal)
  ├── tsinghua-thesis/           # Tsinghua University Master's/PhD thesis pack
  │                              #   First-pass calibrated against 《研究生学位论文写作指南（202503）》
@@ -525,7 +601,7 @@ Rule packs are the most important concept in Thesis Skills: they encode your ins
  └── demo-university-thesis/    # Concrete non-Tsinghua example pack
 ```
 
-- `university-generic` is suitable for **most Chinese universities** — broad coverage, moderate thresholds.
+- `university-generic` is a permissive starter for general thesis projects; it is not a validated rule set for any specific school.
 - `tsinghua-thesis` is specifically calibrated for Tsinghua students: GB/T 7714 reference style, mixed CJK/English rules per the university writing guide, and Chinese chapter naming conventions. For many Tsinghua thesis projects this works as a direct starting point, but you should still verify against your department template and local requirements.
 - `journal-generic` targets English journal submissions, with CJK-specific rules disabled.
 
@@ -654,10 +730,10 @@ This creates a linted ZIP bundle for sharing the pack outside a local checkout. 
 
 ---
 
-## Tested on
+## Platform and verification scope
 
-- Python 3.10+
-- Windows / macOS / Linux
+- Designed for Python 3.10+ on Windows, macOS and Linux.
+- Prior Windows CLI smoke and candidate Linux cloud tests are documented; native macOS and full real-host end-to-end tests are still pending.
 - LaTeX optional for the `--skip-compile` demo; run without `--skip-compile` when you want compile-log diagnostics
 
 ---
@@ -680,6 +756,7 @@ This creates a linted ZIP bundle for sharing the pack outside a local checkout. 
 | Document | Purpose |
 |---|---|
 | [`docs/quickstart.md`](docs/quickstart.md) | Minimal install and first check run |
+| [`docs/tutorials/`](docs/tutorials/) | Guided tutorials with verified commands and report evidence |
 | [`docs/examples.md`](docs/examples.md) | Output previews and scenario examples |
 | [`docs/modules.md`](docs/modules.md) | Full module reference moved out of the README |
 | [`docs/architecture.md`](docs/architecture.md) | Workflow and module architecture |
@@ -688,7 +765,34 @@ This creates a linted ZIP bundle for sharing the pack outside a local checkout. 
 
 ---
 
+## Tutorials
+
+Each tutorial uses only the repository's synthetic demo projects, shows the exact commands and the resulting report evidence, and states where human review takes over from the checker:
+
+1. **Pre-submission citation integrity check** — declare your input files, surface missing and duplicate citation keys, read the JSON / Markdown / CSV reports, and learn what the checker deliberately does not do: [`docs/tutorials/tutorial-01-citation-check.md`](docs/tutorials/tutorial-01-citation-check.md)
+2. *Final pre-submission audit walk-through* — planned; one-line placeholder in the [tutorial index](docs/tutorials/).
+3. *Advisor revision round* — planned; one-line placeholder in the [tutorial index](docs/tutorials/).
+
+---
+
+## Reporting issues and contributing
+
+Issue templates collect exactly what maintainers need — and nothing private:
+
+- [Installation failure](https://github.com/quzhiii/thesis-skills/issues/new?template=install-failure.yml) — version, environment, and a sanitized error output
+- [Missing rule pack](https://github.com/quzhiii/thesis-skills/issues/new?template=missing-rule-pack.yml) — school, degree level, guide version, and a public link
+- [False positive](https://github.com/quzhiii/thesis-skills/issues/new?template=false-positive.yml) — a synthetic minimal reproduction
+
+Never paste thesis text, account logs, or personal data into issues; the synthetic demo projects are enough to reproduce almost every checker behavior. Contribution rules and the pre-PR test checklist live in [`CONTRIBUTING.md`](CONTRIBUTING.md).
+
+---
+
 ## Release history
+
+Development version history; check GitHub Releases for actually published artifacts.
+
+- `v3.6.0`: native Agent Skills, explicit CLI file allowlist, and synthetic onboarding demo.
+- `v3.5.0`: bounded final-audit auto-fix and final delivery workflow.
 
 - `v3.4.1`: polished cross-report HTML navigation and calibrated duplicate support-risk signals.
 - `v3.4.0`: added final-audit report surfaces, reference-audit ledger HTML, and conservative claim-citation support-risk signals.
@@ -706,47 +810,18 @@ This creates a linted ZIP bundle for sharing the pack outside a local checkout. 
 
 ## Updating your local copy
 
-Downloading or cloning the repository once does **not** make future updates appear automatically on your machine.
-
-Choose the update path that matches how you got Thesis Skills:
-
-### If you cloned with Git
-
-Run:
+Git clones and ZIP snapshots do not update automatically. Before updating a clone:
 
 ```bash
-git pull origin main
-```
-
-This fetches the newest committed changes from GitHub into your local checkout.
-
-If you want to see what changed before pulling:
-
-```bash
+git status --short
+git branch --show-current
 git fetch origin
-git log --oneline HEAD..origin/main
+git log --oneline --left-right HEAD...origin/main
 ```
 
-### If you downloaded a ZIP
+Only when on a clean local main with no local-only commits, run `git merge --ff-only origin/main` to advance to the checked remote revision (or stay on a reviewed release tag). If your checkout is dirty, detached, ahead or diverged, stop. Preserve all local changes and commits in a backup or separate local branch, and review them before integrating; a separate fresh clone is also a safe option. Do not force-push, discard local work or overwrite the old checkout.
 
-A ZIP download is just a snapshot. It will **not** sync by itself.
-
-To get updates, either:
-
-1. download a fresh ZIP from GitHub and replace your local copy manually, or
-2. switch to a Git clone so future updates only need `git pull`
-
-### If you edited the repository locally
-
-Pulling new changes is easiest when your local copy has no uncommitted edits.
-
-Before updating, check:
-
-```bash
-git status
-```
-
-If you have local modifications, commit or back them up first so `git pull` does not create conflicts unexpectedly.
+For a repository ZIP, extract a new full source ZIP into a different directory, preserve the old copy and verify the new sample. For native Skills, rerun the same installer against the new source location only after verifying it, then reload the host. The installer replaces matching skill directories; back up any local customizations first. See [Skill installation](docs/skills.md).
 
 ---
 

@@ -1,12 +1,12 @@
 {
   "ruleset": "university-generic",
-  "project_root": "E:\\BaiduSyncdisk\\koni电脑\\创业\\科研小工具\\BP\\thesis-skills\\examples\\minimal-latex-project",
+  "project_root": ".",
   "steps": {
     "references": {
       "exit_code": 0,
       "summary": {
         "generated_entries": 1,
-        "target": "E:/BaiduSyncdisk/koni电脑/创业/科研小工具/BP/thesis-skills/examples/minimal-latex-project/ref/refs-import.generated.bib",
+        "target": "ref/refs-import.generated.bib",
         "applied": false
       }
     },
